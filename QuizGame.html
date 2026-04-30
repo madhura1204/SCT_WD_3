@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Game</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+}
+
+.quiz-container {
+    background: #0f172a;
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    width: 420px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+h2 {
+    margin-bottom: 15px;
+}
+
+/* Progress Bar */
+.progress-bar {
+    width: 100%;
+    background: #1e293b;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.progress {
+    height: 10px;
+    width: 0%;
+    background: #22c55e;
+    transition: 0.3s;
+}
+
+.option {
+    background: #1e293b;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.option:hover {
+    background: #3b82f6;
+}
+
+.selected {
+    background: #22c55e !important;
+}
+
+button {
+    margin-top: 15px;
+    padding: 10px;
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    background: #3b82f6;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.score {
+    text-align: center;
+    font-size: 22px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-container">
+    <h1>Quiz Game</h1>
+
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <h2 id="question"></h2>
+    <div id="options"></div>
+
+    <button onclick="nextQuestion()">Next</button>
+</div>
+
+<script>
+
+// Large dataset (you can expand this to 50–100 questions)
+const allQuestions = [
+    { question: "Which language runs in browser?", options: ["Python","Java","C","JavaScript"], answer: "JavaScript" },
+    { question: "Which is used for AI?", options: ["Python","HTML","CSS","SQL"], answer: "Python" },
+    { question: "Which is object-oriented?", options: ["C","Java","HTML","CSS"], answer: "Java" },
+    { question: "Which is scripting language?", options: ["JavaScript","C++","Java","C"], answer: "JavaScript" },
+    { question: "Which is backend language?", options: ["Node.js","HTML","CSS","Bootstrap"], answer: "Node.js" },
+    { question: "Which is strongly typed?", options: ["Python","Java","JS","HTML"], answer: "Java" },
+    { question: "Which is database query language?", options: ["SQL","C","Java","Python"], answer: "SQL" },
+    { question: "Which language is fastest?", options: ["Python","C++","JS","HTML"], answer: "C++" },
+    { question: "Which is markup language?", options: ["HTML","C","Java","Python"], answer: "HTML" },
+    { question: "Which is used for styling?", options: ["CSS","JS","Python","Java"], answer: "CSS" },
+
+    {question:"Which language is used for web development?",options:["Python","JavaScript","C++","Java"],answer:"JavaScript"},
+    {question:"Which language is known for data science?",options:["C","Python","HTML","CSS"],answer:"Python"},
+    {question:"Which is a compiled language?",options:["Python","JavaScript","C++","HTML"],answer:"C++"},
+    {question:"Which is a markup language?",options:["HTML","Python","Java","C++"],answer:"HTML"},
+    {question:"Which language is used for styling?",options:["CSS","HTML","Python","Java"],answer:"CSS"},
+    {question:"Which language runs in browser?",options:["Java","C++","JavaScript","Python"],answer:"JavaScript"},
+    {question:"Which is backend language?",options:["Node.js","HTML","CSS","Bootstrap"],answer:"Node.js"},
+    {question:"Which is database language?",options:["SQL","C","Java","Python"],answer:"SQL"},
+    {question:"Which language is fastest?",options:["Python","C++","JavaScript","HTML"],answer:"C++"},
+    {question:"Which language is platform independent?",options:["Java","C","C++","Assembly"],answer:"Java"},
+
+    {question:"Which symbol is used for comments in Python?",options:["//","#","/* */","--"],answer:"#"},
+    {question:"Which operator is used for equality in JavaScript?",options:["=","==","===","!="],answer:"==="},
+    {question:"Which loop runs at least once?",options:["for","while","do-while","foreach"],answer:"do-while"},
+    {question:"Which is not OOP concept?",options:["Encapsulation","Inheritance","Compilation","Polymorphism"],answer:"Compilation"},
+    {question:"Which keyword is used to define function in Python?",options:["func","def","function","define"],answer:"def"},
+
+    {question:"Which company developed Java?",options:["Microsoft","Sun Microsystems","Google","IBM"],answer:"Sun Microsystems"},
+    {question:"Which company developed Python?",options:["Google","Microsoft","Guido van Rossum","IBM"],answer:"Guido van Rossum"},
+    {question:"Which is not programming language?",options:["HTML","Python","Java","C++"],answer:"HTML"},
+    {question:"Which keyword is used for class in Java?",options:["class","Class","define","struct"],answer:"class"},
+    {question:"Which language is used for Android?",options:["Swift","Java","Python","C"],answer:"Java"},
+
+    {question:"Which is frontend framework?",options:["React","Django","Flask","Node"],answer:"React"},
+    {question:"Which is backend framework?",options:["React","Vue","Django","HTML"],answer:"Django"},
+    {question:"Which method prints output in JS?",options:["print()","echo()","console.log()","printf()"],answer:"console.log()"},
+    {question:"Which symbol is used for array in JS?",options:["{}","[]","()","<>"],answer:"[]"},
+    {question:"Which is not database?",options:["MySQL","MongoDB","Oracle","HTML"],answer:"HTML"},
+
+    {question:"Which language is used in AI?",options:["Python","HTML","CSS","SQL"],answer:"Python"},
+    {question:"Which data type is immutable in Python?",options:["List","Set","Dictionary","Tuple"],answer:"Tuple"},
+    {question:"Which is used for version control?",options:["Git","HTML","CSS","SQL"],answer:"Git"},
+    {question:"Which command is used to initialize git?",options:["git start","git init","git begin","git create"],answer:"git init"},
+    {question:"Which language is used in iOS?",options:["Swift","Java","Python","C"],answer:"Swift"},
+
+    {question:"Which loop is best when iterations known?",options:["for","while","do-while","loop"],answer:"for"},
+    {question:"Which is not JS framework?",options:["Angular","React","Vue","Django"],answer:"Django"},
+    {question:"Which function converts string to int in Python?",options:["int()","str()","float()","char()"],answer:"int()"},
+    {question:"Which is used for styling web pages?",options:["HTML","CSS","Python","C++"],answer:"CSS"},
+    {question:"Which is not OS?",options:["Windows","Linux","Oracle","MacOS"],answer:"Oracle"}
+
+];
+
+// Shuffle function
+function shuffleArray(array) {
+    return array.sort(() => Math.random() - 0.5);
+}
+
+// Pick 5 random questions every time
+const quizData = shuffleArray([...allQuestions]).slice(0, 5);
+
+let currentIndex = 0;
+let score = 0;
+let selectedAnswer = null;
+
+let wrongAnswers = [];
+
+function loadQuestion() {
+    const current = quizData[currentIndex];
+    document.getElementById("question").innerText = current.question;
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    current.options.forEach(option => {
+        const div = document.createElement("div");
+        div.classList.add("option");
+        div.innerText = option;
+
+        div.onclick = () => {
+            document.querySelectorAll(".option").forEach(opt => opt.classList.remove("selected"));
+            div.classList.add("selected");
+            selectedAnswer = option;
+        };
+
+        optionsDiv.appendChild(div);
+    });
+
+    updateProgress();
+}
+
+function updateProgress() {
+    let percent = (currentIndex / quizData.length) * 100;
+    document.getElementById("progress").style.width = percent + "%";
+}
+
+function nextQuestion() {
+    if (!selectedAnswer) {
+        alert("Select an answer!");
+        return;
+    }
+
+    const currentQ = quizData[currentIndex];
+
+    if (selectedAnswer === currentQ.answer) {
+        score++;
+    } else {
+        // store wrong answer details
+        wrongAnswers.push({
+            question: currentQ.question,
+            correct: currentQ.answer,
+            selected: selectedAnswer
+        });
+    }
+
+    selectedAnswer = null;
+    currentIndex++;
+
+    if (currentIndex < quizData.length) {
+        loadQuestion();
+    } else {
+        showScore();
+    }
+}
+
+function showScore() {
+    let wrongHTML = "";
+
+    if (wrongAnswers.length > 0) {
+        wrongHTML = "<h3>Wrong Answers:</h3>";
+
+        wrongAnswers.forEach((item, index) => {
+            wrongHTML += `
+                <div style="margin-bottom:10px; padding:10px; background:#1e293b; border-radius:8px;">
+                    <strong>Q${index + 1}: ${item.question}</strong><br>
+                    ❌ Your Answer: ${item.selected}<br>
+                    ✅ Correct Answer: ${item.correct}
+                </div>
+            `;
+        });
+    }
+
+    document.querySelector(".quiz-container").innerHTML = `
+        <h1>Quiz Game</h1>
+        <h2>Your Score: ${score}/${quizData.length}</h2>
+        ${wrongHTML}
+        <button onclick="location.reload()">Restart</button>
+    `;
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
